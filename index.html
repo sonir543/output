@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maintain Role Level Access Control</title>
+
+<!-- Font embedding: Inter (Google Fonts) with system fallback stack defined in CSS -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ============ ICON SPRITE (inline SVG symbols – no external icon-font dependency) ============ -->
+<svg class="icon-sprite" aria-hidden="true" focusable="false">
+  <symbol id="icon-search" viewBox="0 0 24 24"><path d="M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15Zm10.5 3-5.4-5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="icon-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 1 1 12 0c0 3.2 1 5 1.8 6.2H4.2C5 14 6 12.2 6 9Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.5 18.5a2.5 2.5 0 0 0 5 0" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="icon-user" viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 19.5c1.2-3.2 4-4.8 7-4.8s5.8 1.6 7 4.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="icon-chevron-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="icon-monitor" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 20h8M12 16.5V20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="icon-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 8.2v7.6M8.2 12h7.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="icon-chat" viewBox="0 0 24 24"><path d="M4 5.5h16v10.2H10l-4 3.4v-3.4H4V5.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="icon-caret-down" viewBox="0 0 24 24"><path d="M6 9.5 12 15l6-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="icon-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="icon-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="icon-edit" viewBox="0 0 24 24"><path d="M4 20l.9-3.6L15.6 5.7a1.5 1.5 0 0 1 2.1 0l1.6 1.6a1.5 1.5 0 0 1 0 2.1L8.6 20.1 4 20Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="icon-filter" viewBox="0 0 24 24"><path d="M4 5h16M7 12h10M10 19h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="icon-home" viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10v9h12v-9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="icon-doc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="app">
+
+  <!-- ============ TOP HEADER ============ -->
+  <header class="topbar">
+    <div class="topbar__logo">LOGO</div>
+
+    <div class="topbar__right">
+      <div class="topbar__search" data-component="header-search">
+        <select class="topbar__category" aria-label="Search category">
+          <option>Category</option>
+          <option>Roles</option>
+          <option>Users</option>
+          <option>Cases</option>
+        </select>
+        <span class="topbar__divider" aria-hidden="true"></span>
+        <input type="search" class="topbar__search-input" placeholder="Search" aria-label="Search">
+        <button class="topbar__search-btn" type="button" aria-label="Search">
+          <svg class="icon" width="18" height="18"><use href="#icon-search"/></svg>
+        </button>
+      </div>
+
+      <button class="iconbtn" type="button" aria-label="Notifications">
+        <svg class="icon" width="20" height="20"><use href="#icon-bell"/></svg>
+      </button>
+      <button class="iconbtn iconbtn--avatar" type="button" aria-label="Account">
+        <svg class="icon" width="20" height="20"><use href="#icon-user"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <!-- ============ SIDEBAR ============ -->
+    <nav class="sidebar" aria-label="Primary">
+      <button class="sidebar__item sidebar__item--expand" type="button" aria-label="Expand menu">
+        <svg class="icon" width="18" height="18"><use href="#icon-chevron-right"/></svg>
+      </button>
+      <button class="sidebar__item" type="button" aria-label="Dashboard">
+        <svg class="icon" width="20" height="20"><use href="#icon-grid"/></svg>
+      </button>
+      <button class="sidebar__item" type="button" aria-label="Workstation">
+        <svg class="icon" width="20" height="20"><use href="#icon-monitor"/></svg>
+      </button>
+      <button class="sidebar__item" type="button" aria-label="Create new">
+        <svg class="icon" width="20" height="20"><use href="#icon-plus"/></svg>
+      </button>
+      <button class="sidebar__item sidebar__item--active" type="button" aria-label="Messages" aria-current="page">
+        <svg class="icon" width="20" height="20"><use href="#icon-chat"/></svg>
+      </button>
+      <button class="sidebar__item" type="button" aria-label="Search records">
+        <svg class="icon" width="20" height="20"><use href="#icon-search"/></svg>
+      </button>
+    </nav>
+
+    <!-- ============ MAIN CONTENT ============ -->
+    <main class="main">
+
+      <!-- Empty-state / hero illustration as featured in the visual design -->
+      <div class="hero-illustration" aria-hidden="true">
+        <img src="assets/illustration.svg" alt="" width="220" height="120">
+      </div>
+
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="#">Home</a></li>
+          <li><a href="#">Admin</a></li>
+          <li aria-current="page">Access Control</li>
+        </ol>
+      </nav>
+
+      <section class="panel">
+        <h1 class="panel__title">Maintain Role Level Access Control</h1>
+
+        <form class="search-criteria" id="searchCriteriaForm">
+          <h2 class="search-criteria__heading">Search Criteria</h2>
+
+          <div class="form-grid">
+
+            <div class="field field--span-4">
+              <label for="role">Role <span class="required">*</span></label>
+              <div class="field__input-with-icon">
+                <input type="text" id="role" name="role" value="Branch Manager" required>
+                <button type="button" class="field__icon-btn" aria-label="Search role">
+                  <svg class="icon" width="16" height="16"><use href="#icon-search"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="field field--span-4">
+              <label for="accessControlType">Access Control Type <span class="required">*</span></label>
+              <div class="field__select">
+                <select id="accessControlType" name="accessControlType" required>
+                  <option>Field Level</option>
+                  <option>Record Level</option>
+                  <option>Function Level</option>
+                </select>
+                <svg class="icon field__caret" width="16" height="16"><use href="#icon-caret-down"/></svg>
+              </div>
+            </div>
+
+            <div class="field field--span-4">
+              <label for="caseCategoryInput">Case Category</label>
+              <div class="chip-field" data-chip-field="caseCategory">
+                <ul class="chip-field__chips"></ul>
+                <input type="text" class="chip-field__input" id="caseCategoryInput" placeholder="" readonly>
+                <svg class="icon field__caret" width="16" height="16"><use href="#icon-caret-down"/></svg>
+                <div class="chip-field__menu" role="listbox" hidden>
+                  <label class="chip-field__option"><input type="checkbox" value="NRI" checked> NRI</label>
+                  <label class="chip-field__option"><input type="checkbox" value="Corporate" checked> Corporate</label>
+                  <label class="chip-field__option"><input type="checkbox" value="Retail"> Retail</label>
+                  <label class="chip-field__option"><input type="checkbox" value="SME"> SME</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="field field--span-4">
+              <label for="caseSubCategoryInput">Case Sub-category</label>
+              <div class="chip-field" data-chip-field="caseSubCategory">
+                <ul class="chip-field__chips"></ul>
+                <input type="text" class="chip-field__input" id="caseSubCategoryInput" placeholder="" readonly>
+                <svg class="icon field__caret" width="16" height="16"><use href="#icon-caret-down"/></svg>
+                <div class="chip-field__menu" role="listbox" hidden>
+                  <label class="chip-field__option"><input type="checkbox" value="Address Update" checked> Address Update</label>
+                  <label class="chip-field__option"><input type="checkbox" value="Stop Check" checked> Stop Check</label>
+                  <label class="chip-field__option"><input type="checkbox" value="KYC Update"> KYC Update</label>
+                  <label class="chip-field__option"><input type="checkbox" value="Mandate Change"> Mandate Change</label>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="search-criteria__actions">
+            <button type="reset" class="btn btn--ghost" id="clearBtn">Clear</button>
+            <button type="submit" class="btn btn--primary" id="searchBtn">Search</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel results-panel" id="resultsPanel" hidden>
+        <div class="results-panel__header">
+          <h2 class="results-panel__title">Access Controls</h2>
+          <button type="button" class="iconbtn" id="filterToggle" aria-label="Toggle column filters" aria-expanded="false">
+            <svg class="icon" width="18" height="18"><use href="#icon-filter"/></svg>
+          </button>
+        </div>
+
+        <div class="table-scroll">
+          <table class="data-table" id="accessTable">
+            <thead>
+              <tr>
+                <th>Case Category</th>
+                <th>Case Sub-category</th>
+                <th>Field Name</th>
+                <th>Access Type</th>
+                <th>Masking Preview</th>
+                <th class="data-table__actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-label="Case Category">NRI</td>
+                <td data-label="Case Sub-category">Address Update</td>
+                <td data-label="Field Name">Address</td>
+                <td data-label="Access Type"><span class="badge badge--no-access">No Access</span></td>
+                <td data-label="Masking Preview" class="mono">XXXX XXXX XXXX...XXXX</td>
+                <td class="data-table__actions-col">
+                  <button class="row-action" aria-label="View"><svg class="icon" width="16" height="16"><use href="#icon-eye"/></svg></button>
+                  <button class="row-action" aria-label="Edit"><svg class="icon" width="16" height="16"><use href="#icon-edit"/></svg></button>
+                </td>
+              </tr>
+              <tr>
+                <td data-label="Case Category">NRI</td>
+                <td data-label="Case Sub-category">Address Update</td>
+                <td data-label="Field Name">Aadhaar Number</td>
+                <td data-label="Access Type"><span class="badge badge--no-access">No Access</span></td>
+                <td data-label="Masking Preview" class="mono">XXXX XXXX XXXX</td>
+                <td class="data-table__actions-col">
+                  <button class="row-action" aria-label="View"><svg class="icon" width="16" height="16"><use href="#icon-eye"/></svg></button>
+                  <button class="row-action" aria-label="Edit"><svg class="icon" width="16" height="16"><use href="#icon-edit"/></svg></button>
+                </td>
+              </tr>
+              <tr>
+                <td data-label="Case Category">NRI</td>
+                <td data-label="Case Sub-category">Address Update</td>
+                <td data-label="Field Name">Account Number</td>
+                <td data-label="Access Type"><span class="badge badge--no-access">No Access</span></td>
+                <td data-label="Masking Preview" class="mono">XXXX XXXX XXXX XXXX</td>
+                <td class="data-table__actions-col">
+                  <button class="row-action" aria-label="View"><svg class="icon" width="16" height="16"><use href="#icon-eye"/></svg></button>
+                  <button class="row-action" aria-label="Edit"><svg class="icon" width="16" height="16"><use href="#icon-edit"/></svg></button>
+                </td>
+              </tr>
+              <tr>
+                <td data-label="Case Category">NRI</td>
+                <td data-label="Case Sub-category">Address Update</td>
+                <td data-label="Field Name">Related Party</td>
+                <td data-label="Access Type"><span class="badge badge--no-access">No Access</span></td>
+                <td data-label="Masking Preview" class="mono">XXXXXXXXXXX</td>
+                <td class="data-table__actions-col">
+                  <button class="row-action" aria-label="View"><svg class="icon" width="16" height="16"><use href="#icon-eye"/></svg></button>
+                  <button class="row-action" aria-label="Edit"><svg class="icon" width="16" height="16"><use href="#icon-edit"/></svg></button>
+                </td>
+              </tr>
+              <tr>
+                <td data-label="Case Category">Corporate</td>
+                <td data-label="Case Sub-category">Stop Check</td>
+                <td data-label="Field Name">Name</td>
+                <td data-label="Access Type"><span class="badge badge--no-access">No Access</span></td>
+                <td data-label="Masking Preview" class="mono">XXXX XXXXX XXXXX</td>
+                <td class="data-table__actions-col">
+                  <button class="row-action" aria-label="View"><svg class="icon" width="16" height="16"><use href="#icon-eye"/></svg></button>
+                  <button class="row-action" aria-label="Edit"><svg class="icon" width="16" height="16"><use href="#icon-edit"/></svg></button>
+                </td>
+              </tr>
+              <tr>
+                <td data-label="Case Category">Corporate</td>
+                <td data-label="Case Sub-category">Stop Check</td>
+                <td data-label="Field Name">DOB</td>
+                <td data-label="Access Type"><span class="badge badge--no-access">No Access</span></td>
+                <td data-label="Masking Preview" class="mono">XX-XX-XXXX</td>
+                <td class="data-table__actions-col">
+                  <button class="row-action" aria-label="View"><svg class="icon" width="16" height="16"><use href="#icon-eye"/></svg></button>
+                  <button class="row-action" aria-label="Edit"><svg class="icon" width="16" height="16"><use href="#icon-edit"/></svg></button>
+                </td>
+              </tr>
+              <tr>
+                <td data-label="Case Category">Corporate</td>
+                <td data-label="Case Sub-category">Stop Check</td>
+                <td data-label="Field Name">Aadhar Number</td>
+                <td data-label="Access Type"><span class="badge badge--no-access">No Access</span></td>
+                <td data-label="Masking Preview" class="mono">XXXX XXXX XXXX</td>
+                <td class="data-table__actions-col">
+                  <button class="row-action" aria-label="View"><svg class="icon" width="16" height="16"><use href="#icon-eye"/></svg></button>
+                  <button class="row-action" aria-label="Edit"><svg class="icon" width="16" height="16"><use href="#icon-edit"/></svg></button>
+                </td>
+              </tr>
+              <tr>
+                <td data-label="Case Category">Corporate</td>
+                <td data-label="Case Sub-category">Stop Check</td>
+                <td data-label="Field Name">Phone Number</td>
+                <td data-label="Access Type"><span class="badge badge--no-access">No Access</span></td>
+                <td data-label="Masking Preview" class="mono">XX XXXXX XXXXX</td>
+                <td class="data-table__actions-col">
+                  <button class="row-action" aria-label="View"><svg class="icon" width="16" height="16"><use href="#icon-eye"/></svg></button>
+                  <button class="row-action" aria-label="Edit"><svg class="icon" width="16" height="16"><use href="#icon-edit"/></svg></button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

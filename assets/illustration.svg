@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 140" width="240" height="140">
+  <defs>
+    <style>
+      .stroke{ fill:none; stroke:#C7D3E8; stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
+      .panel{ fill:#F1F4FA; stroke:#C7D3E8; stroke-width:2; }
+      .accent{ fill:#2F6FED; }
+    </style>
+  </defs>
+
+  <!-- left monitor -->
+  <rect class="panel" x="14" y="34" width="56" height="70" rx="4"/>
+  <line class="stroke" x1="24" y1="48" x2="60" y2="48"/>
+  <line class="stroke" x1="24" y1="58" x2="60" y2="58"/>
+  <line class="stroke" x1="24" y1="68" x2="48" y2="68"/>
+
+  <!-- right monitor -->
+  <rect class="panel" x="170" y="34" width="56" height="70" rx="4"/>
+  <line class="stroke" x1="180" y1="48" x2="216" y2="48"/>
+  <line class="stroke" x1="180" y1="58" x2="216" y2="58"/>
+  <line class="stroke" x1="180" y1="68" x2="204" y2="68"/>
+
+  <!-- center monitor (raised, with stand) -->
+  <rect class="panel" x="78" y="18" width="84" height="64" rx="5"/>
+  <line class="stroke" x1="92" y1="34" x2="148" y2="34"/>
+  <line class="stroke" x1="92" y1="46" x2="148" y2="46"/>
+  <line class="stroke" x1="92" y1="58" x2="126" y2="58"/>
+  <rect class="panel" x="110" y="82" width="20" height="10"/>
+  <rect class="panel" x="98" y="92" width="44" height="6" rx="2"/>
+
+  <!-- flag/notification accent -->
+  <path class="accent" d="M150 14 l16 0 l-8 12 l8 12 l-16 0 z"/>
+
+  <!-- magnifier -->
+  <circle cx="120" cy="118" r="14" fill="#fff" stroke="#2F6FED" stroke-width="4"/>
+  <line x1="130" y1="128" x2="140" y2="138" stroke="#2F6FED" stroke-width="5" stroke-linecap="round"/>
+</svg>
